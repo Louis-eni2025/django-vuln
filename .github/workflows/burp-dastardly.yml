@@ -1,11 +1,11 @@
-name: Burp Dastardly
+name: Burp Suite
 
 on:
   push:
 
 jobs:
   scan:
-    name: DAST scan
+    name: Scan
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -13,13 +13,13 @@ jobs:
     outputs:
       report_available: ${{ steps.report-check.outputs.report_available }}
     steps:
-      - name: Check out repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Start the application
+      - name: Docker up
         run: docker compose up --build --detach
 
-      - name: Wait for the application
+      - name: Attente appli
         run: |
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:8000/ > /dev/null; then
@@ -30,7 +30,7 @@ jobs:
           docker compose logs web
           exit 1
 
-      - name: Scan with Burp Dastardly
+      - name: Scan
         run: |
           docker run --rm --network host \
             --user 0:0 \
@@ -39,11 +39,11 @@ jobs:
             --env BURP_REPORT_FILE_PATH=/github/workspace/dastardly-report.xml \
             public.ecr.aws/portswigger/dastardly:latest
 
-      - name: Convert report to HTML
+      - name: Convertion en html
         if: always()
         run: python3 scripts/junit_to_html.py dastardly-report.xml dastardly-report.html
 
-      - name: Check generated report
+      - name: Vérif rapport
         id: report-check
         if: always()
         run: |
@@ -53,7 +53,7 @@ jobs:
             echo "report_available=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Upload scan reports
+      - name: Upload rapport
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -63,12 +63,12 @@ jobs:
             dastardly-report.html
           if-no-files-found: warn
 
-      - name: Stop the application
+      - name: Arret appli
         if: always()
         run: docker compose down
 
-  publish:
-    name: Publish report to GitHub Pages
+  publication:
+    name: Publication sur github
     needs: scan
     if: always() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && needs.scan.outputs.report_available == 'true'
     runs-on: ubuntu-latest
@@ -83,13 +83,13 @@ jobs:
       group: github-pages
       cancel-in-progress: false
     steps:
-      - name: Download scan report
+      - name: Téléchargement
         uses: actions/download-artifact@v4
         with:
           name: burp-dastardly-reports
           path: site
 
-      - name: Prepare Pages site
+      - name: Prépa pages
         run: |
           mkdir pages
           cp site/dastardly-report.html pages/index.html
@@ -97,11 +97,11 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Pages artifact
+      - name: Upload
         uses: actions/upload-pages-artifact@v3
         with:
           path: pages
 
-      - name: Deploy to GitHub Pages
+      - name: Déploiement
         id: deployment
         uses: actions/deploy-pages@v4
