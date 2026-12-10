@@ -3,14 +3,15 @@ name: Burp Dastardly
 on:
   push:
 
-permissions:
-  contents: read
-
 jobs:
   scan:
     name: DAST scan
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      report_available: ${{ steps.report-check.outputs.report_available }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -38,14 +39,69 @@ jobs:
             --env BURP_REPORT_FILE_PATH=/github/workspace/dastardly-report.xml \
             public.ecr.aws/portswigger/dastardly:latest
 
-      - name: Upload scan report
+      - name: Convert report to HTML
+        if: always()
+        run: python3 scripts/junit_to_html.py dastardly-report.xml dastardly-report.html
+
+      - name: Check generated report
+        id: report-check
+        if: always()
+        run: |
+          if test -s dastardly-report.html; then
+            echo "report_available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "report_available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload scan reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: burp-dastardly-report
-          path: dastardly-report.xml
+          name: burp-dastardly-reports
+          path: |
+            dastardly-report.xml
+            dastardly-report.html
           if-no-files-found: warn
 
       - name: Stop the application
         if: always()
         run: docker compose down
+
+  publish:
+    name: Publish report to GitHub Pages
+    needs: scan
+    if: always() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && needs.scan.outputs.report_available == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Download scan report
+        uses: actions/download-artifact@v4
+        with:
+          name: burp-dastardly-reports
+          path: site
+
+      - name: Prepare Pages site
+        run: |
+          mkdir pages
+          cp site/dastardly-report.html pages/index.html
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
