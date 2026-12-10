@@ -30,6 +30,13 @@ Pour réinitialiser l'application à tout moment : "python manage.py seed"
 La base est du SQLite (aucun serveur à installer). Les requêtes SQL brutes fonctionnent aussi sur
 MySQL/PostgreSQL si vous modifiez "DATABASES" dans "vulnblog/settings.py".
 
+## Analyse de sécurité Burp
+
+Le workflow GitHub Actions `.github/workflows/burp-dastardly.yml` démarre l'application avec
+Docker Compose et lance [Burp Dastardly](https://portswigger.net/burp/dastardly), le scanner
+gratuit de PortSwigger, à chaque push. Le rapport XML est publié comme artefact de l'exécution.
+Dastardly est une version allégée du scanner Burp, limitée à sept contrôles de sécurité.
+
 ## Comptes de test
 
 | Utilisateur | Mot de passe | Rôle  |
