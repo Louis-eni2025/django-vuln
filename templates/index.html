@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Derniers articles</h1>
+{% for a in articles %}
+    <article class="card">
+        <h2><a href="{% url 'article' %}?id={{ a.id }}">{{ a.title }}</a></h2>
+        <p class="meta">Par {{ a.author.username }} le {{ a.created_at|date:"d/m/Y H:i" }}</p>
+        <p>{{ a.content|truncatechars:150 }}</p>
+        <a class="btn" href="{% url 'article' %}?id={{ a.id }}">Lire la suite</a>
+    </article>
+{% empty %}
+    <p>Aucun article.</p>
+{% endfor %}
+{% endblock %}

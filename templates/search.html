@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Recherche{% endblock %}
+{% block content %}
+<h1>Résultats pour : {{ q }}</h1>
+{% for a in results %}
+    <div class="card"><a href="{% url 'article' %}?id={{ a.id }}">{{ a.title }}</a></div>
+{% empty %}
+    {% if q %}<p>Aucun résultat.</p>{% endif %}
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,40 @@
+# VulnBlog (Django) — application web volontairement vulnérable
+
+
+Blog en Python / Django contenant des failles de sécurité. Vous devez trouver, puis si possible et proposer un correctif pour les failles rencontrées.
+L'application environ une douzaine de vulnérabilités. 
+
+## Installation
+
+### Option 1 — Docker
+
+"""bash
+docker compose up --build
+# Application : http://localhost:8000
+"""
+
+### Option 2 — Python local
+
+"""bash
+python -m venv .venv
+source .venv/bin/activate          # Windows : .venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed              # (ré)initialise les données de démonstration
+python manage.py runserver         # http://127.0.0.1:8000
+"""
+
+Pour réinitialiser l'application à tout moment : "python manage.py seed"
+(et vider le répertoire "media/" si besoin).
+
+La base est du SQLite (aucun serveur à installer). Les requêtes SQL brutes fonctionnent aussi sur
+MySQL/PostgreSQL si vous modifiez "DATABASES" dans "vulnblog/settings.py".
+
+## Comptes de test
+
+| Utilisateur | Mot de passe | Rôle  |
+|-------------|--------------|-------|
+| admin       | admin123     | admin |
+| alice       | password     | user  |
+| bob         | azerty       | user  |
+

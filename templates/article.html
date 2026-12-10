@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Article{% endblock %}
+{% block content %}
+<article class="card">
+    <h1>{{ article.title|safe }}</h1>
+    <p class="meta">Par {{ article.author }} le {{ article.created_at }}</p>
+    <div class="content">{{ article.content|safe|linebreaksbr }}</div>
+</article>
+
+<section>
+    <h2>Commentaires</h2>
+    {% for c in comments %}
+        <div class="comment">
+            <strong>{{ c.author.username }}</strong>
+            <span class="meta">{{ c.created_at|date:"d/m/Y H:i" }}</span>
+            <p>{{ c.content|safe }}</p>
+            {% if current_user %}
+                <a class="danger" href="{% url 'delete_comment' %}?id={{ c.id }}&article={{ article.id }}"
+                   data-confirm="Supprimer ce commentaire ?">Supprimer</a>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Aucun commentaire.</p>
+    {% endfor %}
+
+    {% if current_user %}
+        <form method="POST" class="form">
+            {% csrf_token %}
+            <label for="content">Votre commentaire</label>
+            <textarea name="content" id="content" rows="4" required></textarea>
+            <button type="submit">Publier</button>
+        </form>
+    {% else %}
+        <p><a href="{% url 'login' %}">Connectez-vous</a> pour commenter.</p>
+    {% endif %}
+</section>
+{% endblock %}

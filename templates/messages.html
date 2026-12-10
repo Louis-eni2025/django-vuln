@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<h1>Ma messagerie</h1>
+<table class="table">
+    <tr><th>De</th><th>Sujet</th><th>Date</th></tr>
+    {% for m in messages_list %}
+        <tr>
+            <td>{{ m.sender }}</td>
+            <td><a href="{% url 'message' %}?id={{ m.id }}">{{ m.subject }}</a></td>
+            <td>{{ m.created_at|date:"d/m/Y H:i" }}</td>
+        </tr>
+    {% endfor %}
+</table>
+{% endblock %}

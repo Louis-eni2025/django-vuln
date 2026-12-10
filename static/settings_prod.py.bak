@@ -1,0 +1,5 @@
+# Ancienne configuration de production - sauvegarde avant modification
+SECRET_KEY = "django-insecure-prod-9x!k2#vulnblog-2025"
+DATABASES = {"default": {"ENGINE": "django.db.backends.mysql", "HOST": "db.prod.vulnblog.local",
+             "NAME": "blog", "USER": "blog_prod", "PASSWORD": "Pr0d-P@ssw0rd!2025"}}
+ADMIN_SECRET_KEY = "sup3r-s3cr3t-k3y-2026"

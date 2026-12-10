@@ -1,0 +1,44 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Accueil{% endblock %} - VulnBlog</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="logo" href="{% url 'index' %}">VulnBlog</a>
+        <nav>
+            <a href="{% url 'index' %}">Accueil</a>
+            <a href="{% url 'page' %}?page=about.html">À propos</a>
+            {% if current_user %}
+                <a href="{% url 'new_article' %}">Écrire</a>
+                <a href="{% url 'messages' %}">Messages</a>
+                <a href="{% url 'profile' %}">Profil ({{ current_user.username }})</a>
+                {% if current_user.role == 'admin' %}<a href="{% url 'admin_panel' %}">Admin</a>{% endif %}
+                <a href="{% url 'logout' %}">Déconnexion</a>
+            {% else %}
+                <a href="{% url 'login' %}">Connexion</a>
+                <a href="{% url 'register' %}">Inscription</a>
+            {% endif %}
+        </nav>
+        <form class="search-form" action="{% url 'search' %}" method="GET">
+            <input type="text" name="q" placeholder="Rechercher...">
+            <button type="submit">OK</button>
+        </form>
+    </div>
+</header>
+<div id="flash"></div>
+<main class="container">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+    <div class="container">
+        &copy; 2026 VulnBlog — Application volontairement vulnérable, à usage pédagogique uniquement.
+    </div>
+</footer>
+<script src="{% static 'app.js' %}"></script>
+</body>
+</html>

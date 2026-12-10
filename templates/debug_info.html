@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Diagnostic{% endblock %}
+{% block content %}
+<h1>Informations de diagnostic</h1>
+<h2>Variables d'environnement</h2>
+<table class="table">{% for k, v in env %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</table>
+<h2>Configuration Django</h2>
+<table class="table">{% for k, v in conf %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</table>
+{% endblock %}

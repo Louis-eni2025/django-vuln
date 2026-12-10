@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Administration{% endblock %}
+{% block content %}
+<h1>Administration</h1>
+<table class="table">
+    <tr><th>ID</th><th>Utilisateur</th><th>Email</th><th>Hash</th><th>Rôle</th><th>Action</th></tr>
+    {% for u in members %}
+        <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email }}</td>
+            <td><code>{{ u.password }}</code></td>
+            <td>{{ u.role }}</td>
+            <td><a class="danger" href="{% url 'admin_panel' %}?delete_user={{ u.id }}" data-confirm="Supprimer cet utilisateur ?">Supprimer</a></td>
+        </tr>
+    {% endfor %}
+</table>
+{% endblock %}

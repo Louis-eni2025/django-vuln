@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Mon profil{% endblock %}
+{% block content %}
+<h1>Mon profil</h1>
+{% if msg %}<p class="success">{{ msg }}</p>{% endif %}
+
+<div class="profile">
+    {% if profile_user.avatar %}
+        <img class="avatar" src="/media/{{ profile_user.avatar }}" alt="avatar">
+        <p class="meta"><a href="/media/{{ profile_user.avatar }}">Voir le fichier</a></p>
+    {% endif %}
+    <p><strong>{{ profile_user.username }}</strong> ({{ profile_user.role }})</p>
+</div>
+
+<form method="POST" class="form">
+    <input type="hidden" name="update_profile" value="1">
+    <label for="email">Email</label>
+    <input type="email" name="email" id="email" value="{{ profile_user.email }}" required>
+    <label for="new_password">Nouveau mot de passe (laisser vide pour ne pas changer)</label>
+    <input type="password" name="new_password" id="new_password">
+    <button type="submit">Enregistrer</button>
+</form>
+
+<h2>Avatar</h2>
+<form method="POST" enctype="multipart/form-data" class="form">
+    <input type="file" name="avatar" required>
+    <button type="submit">Envoyer</button>
+</form>
+{% endblock %}

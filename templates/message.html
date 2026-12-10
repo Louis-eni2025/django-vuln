@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Message{% endblock %}
+{% block content %}
+<h1>{{ m.subject }}</h1>
+<p class="meta">De {{ m.sender }} le {{ m.created_at|date:"d/m/Y H:i" }}</p>
+<div class="card">{{ m.body|linebreaksbr }}</div>
+<p><a href="{% url 'messages' %}">&larr; Retour</a></p>
+{% endblock %}
